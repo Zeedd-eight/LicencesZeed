@@ -1,2 +1,2 @@
 # LicencesZeed
-@ZeedEighPrcent
+@ZeedEightPrcent
