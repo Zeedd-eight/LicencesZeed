@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>License Installer by Zéed</title>
+<meta name="claude:search" content="Tool that adds a gamertag license lock to a Minecraft Bedrock resource pack. Enter a gamertag, choose the pack file, then download the result.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#3b2a1c}
+body{margin:0;min-height:100vh;color:#fff;font:21px/1.25 VT323,monospace;background-color:#5a3f29;background-image:conic-gradient(#0000 25%,#00000026 0 50%,#0000 0 75%,#ffffff0d 0);background-size:32px 32px}
+body::before{content:"";display:block;height:36px;background:repeating-linear-gradient(90deg,#6cbf3f 0 16px,#57a032 16px 32px);border-bottom:8px solid #3f7a22}
+body::after{content:"Zéed";position:fixed;inset:0;display:grid;place-items:center;font:21vw "Press Start 2P",monospace;color:#ffffff0d;transform:rotate(-24deg);pointer-events:none;z-index:2}
+main{max-width:420px;margin:24px auto;padding:20px;background:#3a3a3a;border:4px solid #000;box-shadow:inset 4px 4px #6b6b6b,inset -4px -4px #1f1f1f,8px 8px #0006}
+@media(max-width:460px){main{margin:16px}}
+h1{margin:0;text-align:center;font:20px/1.5 "Press Start 2P",monospace;color:#8cff5a;text-shadow:3px 3px #000}
+h1+p{text-align:center;margin:8px 0;color:#ffe14d;text-shadow:2px 2px #000}
+p{color:#c6c6c6}label{display:block;margin:18px 0 6px;text-shadow:2px 2px #000}
+input,button{box-sizing:border-box;width:100%;padding:12px;border-radius:0;border:3px solid #000;background:#000;color:#fff;font:inherit;box-shadow:0 0 0 2px #a0a0a0}
+input:focus{outline:none;box-shadow:0 0 0 3px #fff}
+button{margin-top:20px;background:#5aa532;box-shadow:inset 3px 3px #8fd65f,inset -3px -5px #2f5c19;font:13px "Press Start 2P",monospace;padding:16px 8px;text-shadow:2px 2px #000}
+button:active{box-shadow:inset 3px 5px #2f5c19}button:disabled{filter:grayscale(1)}#dl{background:#2f8fb8;box-shadow:inset 3px 3px #7fd6f2,inset -3px -5px #17506a}
+#s{color:#ffe14d;text-align:center}footer{text-align:center;font:11px "Press Start 2P",monospace;color:#9d9d9d;margin-top:16px}
+</style><style>
+:root{background:#142340}
+body{background:radial-gradient(circle at 78% 18%,#fff6c8 0 3%,#ffd27acc 7%,#ff9a5a55 20%,#0000 40%),linear-gradient(#1d3b73,#5b79b8 35%,#e9a878 65%,#ffcf8a 75%,#24402a 75%,#0c1a14) fixed}
+body::before{position:fixed;inset:auto 0 0 0;height:26vh;border:0;background:linear-gradient(#ffd08a33,#0000 30%),linear-gradient(#2f5a2c,#0b1710);clip-path:polygon(0 35%,10% 35%,10% 15%,22% 15%,22% 30%,36% 30%,36% 48%,52% 48%,52% 22%,64% 22%,64% 5%,76% 5%,76% 28%,88% 28%,88% 42%,100% 42%,100% 100%,0 100%)}
+body::after{content:"ZeedEightPrcent";font-size:6vw;color:#ffffff2e;text-shadow:0 0 12px #ffd27a66}
+main{position:relative;z-index:1;background:#10182ab3;backdrop-filter:blur(10px);border:2px solid #ffe2b055;box-shadow:0 12px 40px #0008,0 0 32px #ffb45e55,inset 0 1px #fff4}
+h1{color:#fff3c4;text-shadow:3px 3px #5a2f12,0 0 18px #ffb347}
+button{background:linear-gradient(#8ed05a,#4f9632);box-shadow:inset 3px 3px #c4f08f,inset -3px -5px #2f5c19,0 0 18px #ffd27a66}
+input{background:#000a}footer{color:#ffe2b0}
+</style></head><body><main>
+<h1>License Installer</h1><p>BY ZÉED</p>
+<label for="gt">Gamertag (must match exactly)</label><input id="gt" autocomplete="off">
+<label for="f">Pack file (.mcpack / .zip)</label><input id="f" type="file">
+<button id="go">Install license</button>
+<button id="dl" hidden>Download result</button>
+<p id="s" role="status"></p>
+<p>Use the original, unlicensed file. It is processed on your device and never uploaded.</p>
+<footer>© ZeedEightPrcent</footer></main><script>
+const $=i=>document.getElementById(i);let result,dl=null,canDl=true;
+const ready=window.claude?window.claude.use('downloads').then(d=>{dl=d;canDl=!!d}):Promise.resolve();
+const rnd=(n=12)=>'z'+Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'Il1O0abcdefghkmnpqrstuvwxyz'[x%27]).join('');
+const pick=a=>a[crypto.getRandomValues(new Uint32Array(1))[0]%a.length];
+const disguise=()=>pick(['ui_template','hud','inventory','settings','chat','scoreboard','toast','popup'])+'_'+pick(['common','buttons','panels','controls','layout','shared'])+'_'+pick(['ext','v2','v3','alt','new','base'])+pick(['','_a','_b','_c','2','3']);
+const esc=o=>Array.isArray(o)?'['+o.map(esc)+']':o&&typeof o==='object'?'{'+Object.entries(o).map(([k,v])=>esc(k)+':'+esc(v))+'}':typeof o==='string'?'"'+o.split('').map(c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')).join('')+'"':JSON.stringify(o);
+const parse=t=>JSON.parse(t.replace(/^\uFEFF/,'').replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,(m,s)=>s||'').replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g,(m,s)=>s||''));
+function lock(gt,tex,ns,key){
+ const label=(text,y,color,size)=>({[rnd()]:{type:'label',text,color,font_scale_factor:size,layer:2,offset:[0,y],localize:false}});
+ return {namespace:ns,[key]:{type:'panel',size:['100%','100%'],layer:200,
+ bindings:[{binding_name:'#playername',binding_condition:'always'},{binding_type:'view',source_property_name:"(not (#playername = '"+gt+"'))",target_property_name:'#visible'}],
+ controls:[{[rnd()+'@common.button']:{size:['300%','300%'],layer:0,controls:[],$pressed_button_name:'button.zed_none'}},
+ {[rnd()]:{type:'image',texture:tex,size:['300%','300%'],layer:1}},
+ label('LISENSI TIDAK VALID',-24,[1,.25,.25],1.5),label('Kalo mau pake buy dulu lah tll',0,[1,1,1],1),label('By ZeedEightPrcent',18,[.6,.6,.6],.7),
+ {[rnd()]:{type:'label',text:'#playername',color:[1,1,0],layer:2,offset:[0,36],localize:false,bindings:[{binding_name:'#playername'}]}}]}}}
+async function black(){const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,2,2);return new Promise(r=>c.toBlob(async b=>r(await b.arrayBuffer())))}
+$('go').onclick=async()=>{
+ const say=t=>$('s').textContent=t,gt=$('gt').value.trim(),file=$('f').files[0];$('dl').hidden=true;
+ if(!gt||!file)return say('Enter a gamertag and choose a file first.');
+ if(/['"\\]/.test(gt))return say('The gamertag cannot contain quotes or backslashes.');
+ $('go').disabled=true;say('Processing…');
+ try{
+  const z=await JSZip.loadAsync(await buf);
+  const m=Object.keys(z.files).filter(n=>/(^|\/)manifest\.json$/.test(n));
+  if(m.length!==1)throw Error('The file must contain exactly one resource pack (manifest.json is missing or there is more than one).');
+  const root=m[0].slice(0,-13);
+  if(!(parse(await z.file(m[0]).async('string')).modules||[]).some(x=>x.type==='resources'))throw Error('This is not a resource pack.');
+  const read=async p=>z.file(root+p)?parse(await z.file(root+p).async('string')):null;
+  const used=new Set(Object.keys(z.files));
+  const fresh=(dir,ext)=>{let p;do p=dir+disguise();while(used.has(root+p+ext));used.add(root+p+ext);return p};
+  const ns=disguise()+rnd(3),key=disguise(),ui=fresh('ui/','.json')+'.json',tex=fresh('textures/ui/','.png');
+  z.file(root+tex+'.png',await black());
+  z.file(root+ui,esc(lock(gt,tex,ns,key)));
+  for(let i=0;i<20;i++)z.file(root+fresh('ui/','.json')+'.json',esc(lock(rnd(9),tex,disguise()+rnd(3),disguise())));
+  const defs=await read('ui/_ui_defs.json')||{ui_defs:[]};defs.ui_defs.push(ui);
+  z.file(root+'ui/_ui_defs.json',esc(defs));
+  const st=await read('ui/start_screen.json')||{namespace:'start'};
+  const sc=st.start_screen_content=st.start_screen_content||{};
+  const add={[rnd()+'@'+ns+'.'+key]:{}};
+  if(sc.controls)sc.controls.push(add);else (sc.modifications=sc.modifications||[]).push({array_name:'controls',operation:'insert_back',value:[add]});
+  z.file(root+'ui/start_screen.json',esc(st));
+  result={data:await z.generateAsync({type:'blob',compression:'DEFLATE'}),filename:file.name.replace(/\.(mcpack|zip)$/i,'')+'_'+gt.replace(/\W+/g,'_')+'.zip'};
+  await ready;$('dl').hidden=!canDl;
+  say(canDl?'Done. Download it, then rename .zip to .mcpack.':'Done, but downloads are not available in this view.');
+ }catch(e){say(e.name==='NotReadableError'?'Cannot read this file. Copy it to your Download folder, open this page in Chrome, then choose it again.':'Failed: '+e.message)}
+ $('go').disabled=false};
+$('gt').oninput=()=>{$('dl').hidden=true};
+let buf=null;
+$('f').onchange=()=>{$('dl').hidden=true;$('s').textContent='';const f=$('f').files[0];
+ buf=f?f.arrayBuffer():null;
+ if(buf)buf.catch(()=>{$('s').textContent='Cannot read this file. Copy it to your Download folder, open this page in Chrome, then choose it again.'})};
+$('dl').onclick=async()=>{try{
+ if(dl)await dl.save(result);else{const a=document.createElement('a');a.href=URL.createObjectURL(result.data);a.download=result.filename;a.click()}
+}catch(e){$('s').textContent='Download cancelled or failed. Try again.'}};
+</script></body></html>
